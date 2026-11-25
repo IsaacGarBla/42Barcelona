@@ -1,6 +1,6 @@
 import sys
 from parser import Parser
-from graph import Graph
+from graph import Graph, Solution
 
 
 def parameters_ok(param: list[str]) -> int:
@@ -19,7 +19,7 @@ def parameters_ok(param: list[str]) -> int:
     if len(param) != 2:
         return 1
     try:
-        with open(param[1], 'r') as file:
+        with open(param[1], 'r'):
             return 0
     except (FileNotFoundError, PermissionError,
             IsADirectoryError, FileExistsError):
@@ -29,14 +29,16 @@ def parameters_ok(param: list[str]) -> int:
 
 if __name__ == "__main__":
     new_graph:  Graph
+    sol:    Solution
 
     match parameters_ok(sys.argv):
         case 0:
             print("Parámetros correctos.")
             new_graph = Parser.parse(sys.argv[1])
             # new_graph.dump()
-            print(new_graph.find_solution())
-            # print(new_graph.has_solution())
+            sol = new_graph.find_solution()
+            print(new_graph.create_output(sol.paths))
+            print(sol)
         case 1:
             print("Número parámetros erróneos.")
         case 2:

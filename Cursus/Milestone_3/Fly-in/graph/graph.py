@@ -16,6 +16,17 @@ class Solution(NamedTuple):
     steps:  int
 
 
+class DroneMovement(NamedTuple):
+    n_drone:    int
+    movements:       dict[int, str]
+
+
+# Defines a table to visualize the exit.
+# Each row is a list with the movements of each drone at every step.
+class TableMovements(NamedTuple):
+    drone_movements:    list[DroneMovement]
+
+
 class Connection:
     _capacity:  int
     _occupacy:  int
@@ -112,10 +123,10 @@ class Hub:
                 None.
         """
         if self.is_connected(neighbor_name):
-            raise GraphException(f"[GRAPH ERROR 1 - Adding-connection] Connetion between"
-                                 f" {self.name} and {neighbor_name} can't be "
+            raise GraphException(f"[GRAPH ERROR 1 - Adding-connection] "
+                                 f"Connetion between {self.name} and "
+                                 f"{neighbor_name} can't be "
                                  f"added because it already exists.")
-            return False
         self.neighbors[neighbor_name] = conn
 
 
@@ -171,7 +182,8 @@ class Graph:
     @nb_drones.setter
     def nb_drones(self, value: int) -> None:
         if value < 0:
-            raise GraphException("[GRAPH ERROR 2 - Drone number] The number of "
+            raise GraphException("[GRAPH ERROR 2 - Drone number] "
+                                 "The number of "
                                  "drones can't be negative.")
         self._nb_drones = value
 
@@ -186,7 +198,8 @@ class Graph:
             self._hubs[start_hub]._zone_type = ZoneType.INI
             self._hubs[start_hub]._capacity = self._nb_drones
         else:
-            raise GraphException(f"[GRAPH ERROR 3 - Start-hub] Node {start_hub} "
+            raise GraphException(f"[GRAPH ERROR 3 - Start-hub] "
+                                 f"Node {start_hub} "
                                  f"can't be added as start hub because "
                                  f"it doesn't exist in the graph.")
 
@@ -216,7 +229,8 @@ class Graph:
                 None.
         """
         if self._exists_node(new_hub.name):
-            raise GraphException(f"[GRAPH ERROR 5 - Adding-hub] Node {new_hub.name} "
+            raise GraphException(f"[GRAPH ERROR 5 - Adding-hub] "
+                                 f"Node {new_hub.name} "
                                  f"can't be added because there is already "
                                  f"a node with de samen name.")
         self._hubs[new_hub.name] = new_hub
@@ -238,13 +252,16 @@ class Graph:
                 None.
         """
         if node1_name not in self._hubs:
-            raise GraphException(f"[GRAPH ERROR 6 - Adding-connection] Node {node1_name}"
+            raise GraphException(f"[GRAPH ERROR 6 - Adding-connection] "
+                                 f"Node {node1_name}"
                                  f" doesn-t exist in the graph.")
         if node2_name not in self._hubs:
-            raise GraphException(f"[GRAPH ERROR 6 - Adding-connection] Node {node2_name}"
+            raise GraphException(f"[GRAPH ERROR 6 - Adding-connection] "
+                                 f"Node {node2_name}"
                                  f" doesn-t exist in the graph.")
         if self._exists_connection(node1_name, node2_name):
-            raise GraphException(f"[GRAPH ERROR 7 - Adding-connection] Connetion between"
+            raise GraphException(f"[GRAPH ERROR 7 - Adding-connection] "
+                                 f"Connetion between"
                                  f" {node1_name} and {node2_name} can't be "
                                  f"added because it already exists.")
         self._hubs[node1_name].add_connection(node2_name, conn)
@@ -456,7 +473,8 @@ class Graph:
         max_turns:          int = len(self._hubs) * self._nb_drones * 2
 
         if not self.has_solution():
-            raise GraphException("[GRAPH ERROR 8 - Solving] The grapf is insoluble")
+            raise GraphException("[GRAPH ERROR 8 - Solving] "
+                                 "The grapf is insoluble")
         self._create_flowgraph_new(turns)
         solution = self._solve_current_flowgraph()
         while solution is None and turns <= max_turns:
@@ -464,6 +482,33 @@ class Graph:
             self._extend_flow_graph(turns)
             solution = self._solve_current_flowgraph()
         if solution is None:
-            raise GraphException(f"[GRAPH ERROR 9 - Solving] Maxim number of turns ({max_turns})"
+            raise GraphException("[GRAPH ERROR 9 - Solving] Maxim number "
+                                 f"of turns ({max_turns})"
                                  "reached without finding a solution")
         return Solution(solution, turns)
+
+    def create_output(self, paths: list[Path]) -> TableMovements:
+        drone_movements:    list[DroneMovement] = []
+        drone_mov:          DroneMovement
+        n_drone:            int = 1
+        previos_hub_t:      HubTime
+
+        for path in paths:
+            for x in range(0, path.bottleneck):
+                drone_mov = DroneMovement(n_drone, {})
+                n_drone += 1
+                drone_movements.append(drone_mov)
+            previos_hub_t = HubTime("", -1, "")
+            for hub in path.hubs:
+                if hub.in_out == "IN" and hub.time >= 0:
+                    for x in range(n_drone - path.bottleneck - 1, n_drone - 1):
+                        if hub.time - previos_hub_t.time > 1:
+                            drone_movements[x].movements[hub.time - 1] = (
+                                previos_hub_t.hub_name +
+                                "-" +
+                                hub.hub_name)
+                        if previos_hub_t.hub_name != hub.hub_name:
+                            drone_movements[x].movements[hub.time] = \
+                                hub.hub_name
+                previos_hub_t = hub
+        return TableMovements(drone_movements)

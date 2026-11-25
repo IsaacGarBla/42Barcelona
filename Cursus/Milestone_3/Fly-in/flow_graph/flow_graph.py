@@ -6,7 +6,7 @@ import sys
 
 # Defines a type
 class HubTime(NamedTuple):
-    hub:    str
+    hub_name:    str
     time:   int
     in_out: str     # Values 'IN' or 'OUT'
 

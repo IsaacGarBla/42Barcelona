@@ -39,6 +39,12 @@ class Colour(Enum):
     LIME = 10
     MAGENTA = 11
     GOLD = 12
+    BLACK = 13
+    MAROON = 14
+    DARKRED = 15
+    VIOLET = 16
+    CRIMSON = 17
+    RAINBOW = 18
 
     @staticmethod
     def get_colour(colour: str) -> int:
