@@ -48,12 +48,12 @@ class Parser:
                            g: Graph) -> None:
         coord:  Coordinate = Coordinate(int(tokens.group("x")),
                                         int(tokens.group("y")))
-        color:      Colour = Colour.NONE
+        color:      str = Colour.RESET
         zone:       ZoneType = ZoneType.INI
 
         try:
             if tokens.group("color"):
-                color = Colour[tokens.group("color").upper()]
+                color = tokens.group("color").lower()
 
             g.add_hub(Hub(tokens.group("hub_name"),
                           coord, zone, g.nb_drones, color))
@@ -70,12 +70,12 @@ class Parser:
                      g: Graph) -> None:
         coord:  Coordinate = Coordinate(int(tokens.group("x")),
                                         int(tokens.group("y")))
-        color:      Colour = Colour.NONE
+        color:      str = Colour.RESET
         zone:       ZoneType = ZoneType.NORMAL
         max_drones: int = 1
 
         if tokens.group("color"):
-            color = Colour[tokens.group("color").upper()]
+            color = tokens.group("color").lower()
         if tokens.group("zone"):
             zone = ZoneType[tokens.group("zone").upper()]
         if tokens.group("max_drones"):
@@ -98,12 +98,12 @@ class Parser:
                          g: Graph) -> None:
         coord:  Coordinate = Coordinate(int(tokens.group("x")),
                                         int(tokens.group("y")))
-        color:      Colour = Colour.NONE
+        color:      str = Colour.RESET
         zone:       ZoneType = ZoneType.INI
 
         try:
             if tokens.group("color"):
-                color = Colour[tokens.group("color").upper()]
+                color = tokens.group("color").lower()
 
             g.add_hub(Hub(tokens.group("hub_name"),
                           coord, zone, g.nb_drones, color))

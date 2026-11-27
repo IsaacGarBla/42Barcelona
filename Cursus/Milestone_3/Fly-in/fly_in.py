@@ -35,10 +35,7 @@ if __name__ == "__main__":
         case 0:
             print("Parámetros correctos.")
             new_graph = Parser.parse(sys.argv[1])
-            # new_graph.dump()
-            sol = new_graph.find_solution()
-            print(new_graph.create_output(sol.paths))
-            print(sol)
+            new_graph.show_solution()
         case 1:
             print("Número parámetros erróneos.")
         case 2:

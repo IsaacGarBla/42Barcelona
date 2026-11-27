@@ -11,11 +11,6 @@ END_HUBTIME: Final[HubTime] = HubTime("## END ##", -1, "IN")
 
 
 # Defines a type
-class Solution(NamedTuple):
-    paths:  list[Path]
-    steps:  int
-
-
 class DroneMovement(NamedTuple):
     n_drone:    int
     movements:       dict[int, str]
@@ -25,6 +20,11 @@ class DroneMovement(NamedTuple):
 # Each row is a list with the movements of each drone at every step.
 class TableMovements(NamedTuple):
     drone_movements:    list[DroneMovement]
+
+
+class Solution(NamedTuple):
+    movements:  TableMovements
+    steps:  int
 
 
 class Connection:
@@ -56,7 +56,7 @@ class Hub:
     _name:          str
     _position:      Coordinate
     _zone_type:     ZoneType
-    _colour:        Colour
+    _colour:        str
     _capacity:      int
     _neighbors:     dict[str, Connection]
     _occupacy:      int
@@ -75,7 +75,7 @@ class Hub:
     def __init__(self, name: str, position: Coordinate,
                  zone: ZoneType,
                  capacity: int,
-                 colour: Colour) -> None:
+                 colour: str) -> None:
         self._name = name
         self._position = position
         self._zone_type = zone
@@ -97,7 +97,7 @@ class Hub:
         return self._zone_type
 
     @property
-    def colour(self) -> Colour:
+    def colour(self) -> str:
         return self._colour
 
     @property
@@ -267,55 +267,6 @@ class Graph:
         self._hubs[node1_name].add_connection(node2_name, conn)
         self._hubs[node2_name].add_connection(node1_name, conn)
 
-    """
-    def _create_flowgraph(self, nb_turns: int) -> FlowGraph:
-        f_graph:        FlowGraph = FlowGraph()
-        neighbor:       Hub
-        travel_turns:   int
-
-        f_graph.add_edge(START_HUBTIME,
-                         (self.start_hub, 0),
-                         self._hubs[self.start_hub].capacity)
-
-        for t in range(nb_turns + 1):
-            f_graph.add_edge((self.end_hub, t),
-                             END_HUBTIME,
-                             self.nb_drones)
-
-        for hub in self._hubs.values():
-
-            # Skip blocked zones.
-            if hub.zone_type == ZoneType.BLOCKED:
-                continue
-
-            for t in range(nb_turns):
-                # Wait at the same hub
-                f_graph.add_edge((hub.name, t),
-                                 (hub.name, t + 1),
-                                 hub.capacity)
-                # Go to neighbors
-                for neighbor_name, conn in hub.neighbors.items():
-                    neighbor = self._hubs[neighbor_name]
-
-                    # Skip blocked zones.
-                    if neighbor.zone_type == ZoneType.BLOCKED:
-                        continue
-
-                    travel_turns = (
-                        MAX_TRAVEL_TIME
-                        if neighbor.zone_type == ZoneType.RESTRICTED
-                        else 1)
-                    # Skip if total turs its bigger than
-                    # the number of the turns we are trying.
-                    if t + travel_turns > nb_turns:
-                        continue
-
-                    f_graph.add_edge((hub.name, t),
-                                     (neighbor_name, t + travel_turns),
-                                     conn.capacity)
-        return f_graph
-        """
-
     def _create_flowgraph_new(self, nb_turns: int) -> FlowGraph:
         self._flow_graph:   FlowGraph = FlowGraph()
         neighbor:           Hub
@@ -467,27 +418,7 @@ class Graph:
                     stack.append(next_hub)
         return False
 
-    def find_solution(self) -> Solution:
-        solution:           list[Path] | None = None
-        turns:              int = 1
-        max_turns:          int = len(self._hubs) * self._nb_drones * 2
-
-        if not self.has_solution():
-            raise GraphException("[GRAPH ERROR 8 - Solving] "
-                                 "The grapf is insoluble")
-        self._create_flowgraph_new(turns)
-        solution = self._solve_current_flowgraph()
-        while solution is None and turns <= max_turns:
-            turns += 1
-            self._extend_flow_graph(turns)
-            solution = self._solve_current_flowgraph()
-        if solution is None:
-            raise GraphException("[GRAPH ERROR 9 - Solving] Maxim number "
-                                 f"of turns ({max_turns})"
-                                 "reached without finding a solution")
-        return Solution(solution, turns)
-
-    def create_output(self, paths: list[Path]) -> TableMovements:
+    def _create_output(self, paths: list[Path]) -> TableMovements:
         drone_movements:    list[DroneMovement] = []
         drone_mov:          DroneMovement
         n_drone:            int = 1
@@ -512,3 +443,57 @@ class Graph:
                                 hub.hub_name
                 previos_hub_t = hub
         return TableMovements(drone_movements)
+
+    def _find_solution(self) -> Solution:
+        solution:           list[Path] | None = None
+        turns:              int = 1
+        max_turns:          int = len(self._hubs) * self._nb_drones * 2
+
+        if not self.has_solution():
+            raise GraphException("[GRAPH ERROR 8 - Solving] "
+                                 "The grapf is insoluble")
+        self._create_flowgraph_new(turns)
+        solution = self._solve_current_flowgraph()
+        while solution is None and turns <= max_turns:
+            turns += 1
+            self._extend_flow_graph(turns)
+            solution = self._solve_current_flowgraph()
+        if solution is None:
+            raise GraphException("[GRAPH ERROR 9 - Solving] Maxim number "
+                                 f"of turns ({max_turns})"
+                                 "reached without finding a solution")
+        return Solution(self._create_output(solution), turns)
+
+    def show_solution(self) -> None:
+        output: str
+        sol:    Solution
+
+        sol = self._find_solution()
+        print("\nThe solution for this graph is: \n"
+              "=================================\n"
+              f" ({Colour.BOLD}Bold){Colour.RESET})   -> Restricted zone\n"
+              f" ({Colour.ITALIC}Italic{Colour.RESET})  -> Priority zone\n")
+       
+        for step in range(0, sol.steps):
+            output = " ".join(
+                f"D{dr_mov.n_drone}-"
+                f"{Colour.get_colour(
+                    self._hubs[dr_mov.movements[step + 1]].colour)
+                   if dr_mov.movements[step + 1] in self._hubs
+                    else Colour.RESET}"
+                f"{Colour.BOLD
+                   if dr_mov.movements[step + 1] in self._hubs and
+                    self._hubs[dr_mov.movements[step + 1]].zone_type ==
+                    ZoneType.RESTRICTED
+                    else ''}"
+                f"{Colour.ITALIC
+                   if dr_mov.movements[step + 1] in self._hubs and
+                    self._hubs[dr_mov.movements[step + 1]].zone_type ==
+                    ZoneType.PRIORITY
+                    else ''}"
+                f"{dr_mov.movements[step + 1]}{Colour.RESET}"
+                for dr_mov in sol.movements.drone_movements
+                if step + 1 in dr_mov.movements
+                )
+            print(output)
+        print(f"\nTotal steps: {Colour.BOLD}{sol.steps}{Colour.RESET}")
