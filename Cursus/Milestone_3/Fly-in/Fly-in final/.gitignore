@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Type checking
+.mypy_cache/
+
+# Tests
+.pytest_cache/
+
+# Coverage
+.coverage
+htmlcov/
+
+# VSCode
+.vscode/
+
+# JetBrains
+.idea/
