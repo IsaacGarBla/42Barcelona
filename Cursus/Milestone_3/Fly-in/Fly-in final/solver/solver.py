@@ -300,29 +300,28 @@ class Solver:
         sol = self._find_solution()
         print("\nThe solution for this graph is: \n"
               "=================================\n"
-              f" ({Colour.BOLD}Bold){Colour.RESET})   -> Restricted zone\n"
-              f" ({Colour.ITALIC}Italic{Colour.RESET})  -> Priority zone\n")
+              f" ({Colour.add_format("Bold", "", True)})"
+              "       -> Restricted zone\n"
+              f" ({Colour.add_format("Italic", "", False, True)})"
+              "     -> Priority zone\n"
+              f" ({Colour.add_format("Underlined", "", False, False, True)})"
+              " -> Connection\n")
 
         for step in range(0, sol.steps):
             output = " ".join(
                 f"D{dr_mov.n_drone}-"
-                f"{Colour.get_colour(
-                    self._graph.hubs[dr_mov.movements[step + 1]].colour)
-                   if dr_mov.movements[step + 1] in self._graph.hubs
-                    else Colour.RESET}"
-                f"{Colour.BOLD
-                   if dr_mov.movements[step + 1] in self._graph.hubs and
+                f"{Colour.add_format(
+                    dr_mov.movements[step + 1],
+                    self._graph.hubs[dr_mov.movements[step + 1]].colour,
                     self._graph.hubs[dr_mov.movements[step + 1]].zone_type ==
-                    ZoneType.RESTRICTED
-                    else ''}"
-                f"{Colour.ITALIC
-                   if dr_mov.movements[step + 1] in self._graph.hubs and
+                    ZoneType.RESTRICTED,
                     self._graph.hubs[dr_mov.movements[step + 1]].zone_type ==
-                    ZoneType.PRIORITY
-                    else ''}"
-                f"{dr_mov.movements[step + 1]}{Colour.RESET}"
+                    ZoneType.PRIORITY)
+                    if dr_mov.movements[step + 1] in self._graph.hubs
+                    else Colour.add_format(dr_mov.movements[step + 1],
+                                           "", False, False, True)}"
                 for dr_mov in sol.movements.drone_movements
                 if step + 1 in dr_mov.movements
                 )
             print(output)
-        print(f"\nTotal steps: {Colour.BOLD}{sol.steps}{Colour.RESET}")
+        print(f"\nTotal steps: {Colour.add_format(str(sol.steps), "", True)}")

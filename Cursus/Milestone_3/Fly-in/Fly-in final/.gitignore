@@ -18,6 +18,3 @@ htmlcov/
 
 # VSCode
 .vscode/
-
-# JetBrains
-.idea/

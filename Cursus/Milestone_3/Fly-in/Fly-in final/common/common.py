@@ -1,4 +1,5 @@
 from enum import Enum
+from dataclasses import dataclass
 
 MAX_TRAVEL_TIME: int = 2
 
@@ -35,7 +36,7 @@ class Colour:
     COLORS:     dict[str, str] = {
         "red":      "\033[31m",
         "green":    "\033[32m",
-        "yellow":   "\033[33m",
+        "yellow":   "\033[93m",
         "blue":     "\033[34m",
         "gray":     "\033[90m",
         "orange":   "\033[38;5;208m",
@@ -63,27 +64,30 @@ class Colour:
 
         return Colour.COLORS.get(colour, Colour.RESET)
 
+    @classmethod
+    def add_format(cls,
+                   text: str,
+                   color: str,
+                   bold: bool = False,
+                   italic: bool = False,
+                   underline: bool = False) -> str:
 
+        prefix: str
+
+        prefix = cls.COLORS.get(color.lower(), "")
+        if bold:
+            prefix += cls.BOLD
+        if italic:
+            prefix += cls.ITALIC
+        if underline:
+            prefix += cls.UNDERLINE
+
+        if not prefix:
+            return text
+        return f"{prefix}{text}{cls.RESET}"
+
+
+@dataclass
 class Coordinate:
-    _x:  int
-    _y: int
-
-    def __init__(self, x: int, y: int) -> None:
-        self._x = x
-        self._y = y
-
-    @property
-    def x(self) -> int:
-        return self._x
-
-    @x.setter
-    def x(self, x: int) -> None:
-        self._x = x
-
-    @property
-    def y(self) -> int:
-        return self._y
-
-    @y.setter
-    def y(self, y: int) -> None:
-        self._y = y
+    x:  int
+    y:  int

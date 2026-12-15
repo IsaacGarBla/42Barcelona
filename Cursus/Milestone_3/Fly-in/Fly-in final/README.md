@@ -190,15 +190,11 @@ nodes, where:
 - H = number of hubs
 - T = number of simulated turns
 
-### Path Search
-
-Each augmenting path is found using BFS:
-
-```text
-O(V + E)
-```
-
 ### Edmonds-Karp
+
+Find the shortest available path (BFS).\
+Calculate the maximum flow along that path.\
+Update the time-expanded graph.
 
 Maximum flow complexity:
 
@@ -210,6 +206,14 @@ where:
 
 - V = number of temporal nodes
 - E = number of temporal edges
+
+### Path Search
+
+Each augmenting path is found using BFS (Breadth-First Search). This algorithm guarantees finding the path between origin and destination in the fewest number of hops:
+
+```text
+O(V + E)
+```
 
 ---
 

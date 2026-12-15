@@ -239,6 +239,12 @@ class Graph:
 
         return node_name in self._hubs
 
+    def _exists_coordinate(self, coor: Coordinate) -> bool:
+        for hub in self.hubs.values():
+            if coor == hub.position:
+                return True
+        return False
+
     def dump(self) -> None:
         """Prints the complete graph structure.
 
@@ -269,6 +275,11 @@ class Graph:
                                  f"Node '{new_hub.name}' "
                                  f"can't be added because there is already "
                                  f"a node with de samen name.")
+        if self._exists_coordinate(new_hub.position):
+            raise GraphException(f"[GRAPH ERROR 6 - Adding-hub] "
+                                 f"Node '{new_hub.name}' "
+                                 f"can't be added because there is already "
+                                 f"a node with de same coordinates.")
         self._hubs[new_hub.name] = new_hub
 
     def add_connection(self, node1_name: str,
@@ -289,15 +300,15 @@ class Graph:
         """
 
         if node1_name not in self._hubs:
-            raise GraphException(f"[GRAPH ERROR 6 - Adding-connection] "
+            raise GraphException(f"[GRAPH ERROR 7 - Adding-connection] "
                                  f"Node '{node1_name}'"
                                  f" doesn-t exist in the graph.")
         if node2_name not in self._hubs:
-            raise GraphException(f"[GRAPH ERROR 6 - Adding-connection] "
+            raise GraphException(f"[GRAPH ERROR 7 - Adding-connection] "
                                  f"Node '{node2_name}'"
                                  f" doesn-t exist in the graph.")
         if self._exists_connection(node1_name, node2_name):
-            raise GraphException(f"[GRAPH ERROR 7 - Adding-connection] "
+            raise GraphException(f"[GRAPH ERROR 8 - Adding-connection] "
                                  f"Connetion between"
                                  f" '{node1_name}' and '{node2_name}' can't "
                                  f"be added because it already exists.")

@@ -36,14 +36,18 @@ class Parser:
         coordinates, metadata, and connections.
         """
 
-        DRONES = r"^nb_drones:\s+"
+        DRONES = r"^nb_drones:\s*"
         NB_DRONES = r"(?P<nb_drones>\+?[0-9]+)\s*$"
         START_HUB = r"^start_hub:\s+"
         END_HUB = r"^end_hub:\s+"
         HUB = r"^hub:\s+"
-        HUB_NAME = r"(?P<hub_name>[^-\s]+)\s*"
+        HUB_NAME = r"(?P<hub_name>[^-\s]+)\s+"
         COORDINATES = r"(?P<x>[-+]?[0-9]+)\s+(?P<y>[-+]?[0-9]+)\s*"
-        METADATA = r"(\[\s*color=(?P<color>[a-zA-Z]+)\s*\])?\s*$"
+        METADATA = (r"(\["
+                    r"(?=\s*([^\]]*?\bcolor=(?P<color>[a-zA-Z]+)\b)?)"
+                    r"(?=\s*([^\]]*?\bmax_drones="
+                    r"(?P<max_drones>[0-9]+)\b)?)"
+                    r"[^\]]*\])?\s*$")
         EX_METADATA = (r"(\["
                        r"(?=\s*([^\]]*?\bzone=(?P<zone>priority|"
                        r"normal|blocked|restricted)\b)?)"
@@ -85,10 +89,13 @@ class Parser:
         tokens = regex.match(Parser._Pattern.NB_DRONES.value,
                              line, pos=col)
         if tokens is None:
-            raise ParseException("Drone number was"
+            raise ParseException("Drone number was "
                                  "expected. Negative numbers "
                                  "aren't allowed.", n_line, col)
         g.nb_drones = int(tokens.group("nb_drones"))
+        if g.nb_drones == 0:
+            raise ParseException("Drone number must be 1 o greater.",
+                                 n_line, col)
 
     @staticmethod
     def _process_start_hub(line: str, n_line: int,
@@ -122,7 +129,7 @@ class Parser:
         tokens = regex.match(Parser._Pattern.HUB_NAME.value,
                              line, pos=col, partial=True)
         if tokens is None:
-            raise ParseException("Start hub name was expected.", n_line, col)
+            raise ParseException("Wrong start hub name.", n_line, col)
 
         hub_name = tokens.group("hub_name")
         col = tokens.end()
@@ -175,7 +182,8 @@ class Parser:
         tokens = regex.match(Parser._Pattern.HUB.value,
                              line, pos=col, partial=True)
         if tokens is None:
-            raise ParseException("'hub' was expected.", n_line, col)
+            raise ParseException("'hub' or 'end_hub' was expected.",
+                                 n_line, col)
 
         col = tokens.end()
         tokens = regex.match(Parser._Pattern.HUB_NAME.value,
@@ -235,7 +243,8 @@ class Parser:
         tokens = regex.match(Parser._Pattern.END_HUB.value,
                              line, pos=col, partial=True)
         if tokens is None:
-            raise ParseException("'end_hub' was expected.", n_line, col)
+            raise ParseException("'hub' or 'end_hub' was expected.",
+                                 n_line, col)
 
         col = tokens.end()
         tokens = regex.match(Parser._Pattern.HUB_NAME.value,
@@ -299,7 +308,7 @@ class Parser:
         tokens = regex.match(Parser._Pattern.CONN_NAME.value,
                              line, pos=col, partial=True)
         if tokens is None:
-            raise ParseException("Connection name was expected.",
+            raise ParseException("Wrong connection name.",
                                  n_line, col)
 
         conn_name = (tokens.group("hub_name1"), tokens.group("hub_name2"))

@@ -1,8 +1,15 @@
-import sys
-from parser import Parser
-from graph import Graph
-from solver import Solver
-from errors import ParseException, GraphException
+try:
+    import sys
+    from parser import Parser
+    from graph import Graph
+    from solver import Solver
+    from errors import ParseException, GraphException
+except Exception as e:
+    print("[ERROR import module] -> ", e)
+    print("Yoy have to install de modules with "
+          "'pip install [module names] or type "
+          "'make install' before running.")
+    sys.exit(1)
 
 
 def parameters_ok(param: list[str]) -> int:
