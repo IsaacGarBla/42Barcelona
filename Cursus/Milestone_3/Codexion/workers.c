@@ -3,48 +3,42 @@
 /*                                                        :::      ::::::::   */
 /*   workers.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: igarcia- <igarcia-@student.42.fr>          +#+  +:+       +#+        */
+/*   By: igarcia- <igarcia-@student.42barcelona.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 19:49:51 by igarcia-          #+#    #+#             */
-/*   Updated: 2026/12/15 20:45:27 by igarcia-         ###   ########.fr       */
+/*   Updated: 2026/12/17 01:57:27 by igarcia-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "workers.h"
 
-t_workers	*create_workers(int n_workers, t_worker_times times)
+int	create_workers(t_compiler *compiler)
 {
-	t_workers	*tmp;
-	int			i;
+	t_worker_context	*tmp;
+	int					i;
 
-	tmp = malloc(sizeof(t_workers));
+	tmp = malloc(sizeof(t_worker_context) * compiler->n_workers);
 	if (tmp == NULL)
-		return (NULL);
-	tmp->workers_context = malloc(sizeof(t_worker_context) * n_workers);
-	if (tmp->workers_context == NULL)
-	{
-		free(tmp);
-		return (NULL);
-	}
-	tmp->n_workers = n_workers;
+		return (0);
+	compiler->workers_context = tmp;
 	i = 0;
-	while (i < n_workers)
+	while (i < compiler->n_workers)
 	{
-		tmp->workers_context[i].id = i + 1;
-		tmp->workers_context[i].state = WAITING_FOR_DONGLES;
-		tmp->workers_context[i].last_compiled = 0;
-		tmp->workers_context[i].times = times;
-		pthread_mutex_init(&tmp->workers_context[i].mutex, NULL);
-		pthread_cond_init(&tmp->workers_context[i].cond, NULL);
+		tmp[i].id = i + 1;
+		tmp[i].state = WAITING_FOR_DONGLES;
+		tmp[i].last_compiled = 0;
+		tmp[i].waiting_time = 0;
+		pthread_mutex_init(&tmp[i].mutex, NULL);
+		pthread_cond_init(&tmp[i].cond, NULL);
 		i++;
 	}
-	return (tmp);
+	compiler->workers_context = tmp;
+	return (1);
 }
 
-void	destroy_workers(t_workers *workers)
+void	destroy_workers(t_compiler *compiler)
 {
-	free(workers->workers_context);
-	free(workers);
+	free(compiler->workers_context);
 }
 
 void	work(t_worker_context *worker_context, t_dongle_context *first_dongle,

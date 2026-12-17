@@ -1,14 +1,55 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   codexion.c                                         :+:      :+:    :+:   */
+/*   compiler.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: igarcia- <igarcia-@student.42.fr>          +#+  +:+       +#+        */
+/*   By: igarcia- <igarcia-@student.42barcelona.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 19:50:01 by igarcia-          #+#    #+#             */
-/*   Updated: 2026/12/15 20:32:01 by igarcia-         ###   ########.fr       */
+/*   Updated: 2026/12/17 01:56:43 by igarcia-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
+#include "compiler.h"
+#include "workers.h"
+#include "dongles.h"
+
+
+t_compiler *create_compiler(int n_workers, int scheduler, t_times times)
+{
+	t_compiler	*tmp;
+
+	tmp = malloc(sizeof(t_compiler));
+	if (tmp == NULL)
+		return (NULL);
+	tmp->n_workers = n_workers;
+	tmp->scheduler = scheduler;
+	tmp->times = times;
+	if (!create_workers(tmp))
+	{
+		free(tmp);
+		return (NULL);
+	}
+	if (!create_dongles(tmp))
+	{
+		free(tmp);
+		return (NULL);
+	}
+	return (tmp);
+}
+
+void	destroy_compiler(t_compiler *compiler)
+{
+	destroy_workers(compiler);
+	destroy_dongles(compiler);
+}
+
+
+
+
+
+
+
 
 /*
 	Calculares the dobgle id that the worker
