@@ -3,19 +3,17 @@
 /*                                                        :::      ::::::::   */
 /*   compiler.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: igarcia- <igarcia-@student.42barcelona.    +#+  +:+       +#+        */
+/*   By: igarcia- <igarcia-@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 19:50:01 by igarcia-          #+#    #+#             */
-/*   Updated: 2026/12/17 01:56:43 by igarcia-         ###   ########.fr       */
+/*   Updated: 2026/12/17 17:31:40 by igarcia-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "compiler.h"
-#include "workers.h"
-#include "dongles.h"
+#include "worker.h"
+#include "dongle.h"
 
-
-t_compiler *create_compiler(int n_workers, int scheduler, t_times times)
+t_compiler	*create_compiler(int n_workers, int scheduler, t_times times)
 {
 	t_compiler	*tmp;
 
@@ -25,6 +23,8 @@ t_compiler *create_compiler(int n_workers, int scheduler, t_times times)
 	tmp->n_workers = n_workers;
 	tmp->scheduler = scheduler;
 	tmp->times = times;
+	tmp->running = false;
+	pthread_mutex_init(&tmp->mutex, NULL);
 	if (!create_workers(tmp))
 	{
 		free(tmp);
@@ -32,6 +32,7 @@ t_compiler *create_compiler(int n_workers, int scheduler, t_times times)
 	}
 	if (!create_dongles(tmp))
 	{
+		destroy_workers(compiler);
 		free(tmp);
 		return (NULL);
 	}
@@ -42,57 +43,15 @@ void	destroy_compiler(t_compiler *compiler)
 {
 	destroy_workers(compiler);
 	destroy_dongles(compiler);
+	pthread_mutex_destroy(&compiler->mutex);
 }
 
-
-
-
-
-
-
-
-/*
-	Calculares the dobgle id that the worker
-	has to get first. 
-
-	Parameters:
-		id_worker - id of the worker.
-		n_dongles - total number of dongles.
-	
-	Return:
-		id_dongle to get first.
-		If id_worker is even, it takes left dongle first.
-		Otherwise, it takes	right dongle firts.
-*/
-int	first_dongle(int id_worker, int n_dongles)
+bool	compiler_is_running(t_compiler *compiler)
 {
-	if (id_worker % 2 == 0)
-		return (id_worker);
-	if (id_worker == 1)
-		return (n_dongles);
-	else
-		return (id_worker - 1);
-}
+	bool	running;
 
-/*
-	Calculares the dobgle id that the worker
-	has to get second. 
-
-	Parameters:
-		id_worker - id of the worker.
-		n_dongles - total number of dongles.
-	
-	Return:
-		id_dongle to get first.
-		If id_worker is odd, it takes left dongle second.
-		Otherwise, it takes	right dongle second.
-*/
-int	second_dongle(int id_worker, int n_dongles)
-{
-	if (id_worker % 2 != 0)
-		return (id_worker);
-	if (id_worker == 1)
-		return (n_dongles);
-	else
-		return (id_worker - 1);
+	pthread_mutex_lock(&compiler->mutex);
+	running = compiler->running;
+	pthread_mutex_unlock(&compiler->mutex);
+	return (running);
 }

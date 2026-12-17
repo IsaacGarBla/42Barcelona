@@ -6,7 +6,7 @@
 /*   By: igarcia- <igarcia-@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 19:49:29 by igarcia-          #+#    #+#             */
-/*   Updated: 2026/12/15 20:09:51 by igarcia-         ###   ########.fr       */
+/*   Updated: 2026/12/17 13:25:45 by igarcia-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,7 @@ t_heap	*heap_create(int capacity,
         element - pointer to the element to be added
     
     Returns:
-        0 on success, -1 on failure (e.g., if the heap is NULL.
+        0 on success, -1 on failure (e.g., if the heap is NULL).
 */
 int	heap_push(t_heap *heap, void *element)
 {
